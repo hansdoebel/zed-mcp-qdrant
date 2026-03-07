@@ -122,9 +122,15 @@ if (isMainModule) {
       inputSchema: {
         text: z.string().describe("The text content to store"),
         metadata: z
-          .record(z.unknown())
+          .object({
+            source: z.string().describe("Source file path or URL"),
+            type: z.enum(["code", "doc", "note", "config"]).optional().describe("Content type"),
+            language: z.string().optional().describe("Programming language (e.g. js, py, rust)"),
+            tags: z.array(z.string()).optional().describe("Tags for filtering"),
+          })
+          .passthrough()
           .optional()
-          .describe("Optional metadata"),
+          .describe("Metadata with required source field"),
         collection: z
           .string()
           .optional()
