@@ -1,0 +1,9 @@
+{
+  "qdrant_url": "",
+  "qdrant_api_key": "",
+  "collection_name": "",
+  "embedding_server_url": "",
+  "embedding_api_key": "",
+  "embedding_model": "",
+  "transport_protocol": "grpc"
+}

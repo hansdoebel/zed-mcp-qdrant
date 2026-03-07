@@ -1,0 +1,19 @@
+.DS_Store
+.claude
+
+debug/
+/target
+
+**/*.rs.bk
+
+extension.wasm
+
+.env
+.env.*
+!.env.example
+
+node_modules
+*/node_modules
+
+# Local Qdrant binary and storage
+.qdrant/
