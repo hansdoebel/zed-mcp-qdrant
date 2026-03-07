@@ -2,6 +2,9 @@ export {
   normalizeQdrantUrl,
   normalizeEmbeddingServerUrl,
   createConfig,
+  parseToolGroups,
+  ALL_TOOL_GROUPS,
+  DEFAULT_TOOL_GROUPS,
 } from "./config.js";
 export {
   toPointId,
@@ -105,6 +108,12 @@ if (isMainModule) {
     };
   }
 
+  const enabledGroups = new Set(config.enabledToolGroups);
+
+  function isGroupEnabled(group) {
+    return enabledGroups.has(group);
+  }
+
   server.registerTool(
     "qdrant-store",
     {
@@ -171,6 +180,8 @@ if (isMainModule) {
     }),
   );
 
+  if (isGroupEnabled("collections")) {
+
   server.registerTool(
     "qdrant-create-collection",
     {
@@ -222,6 +233,10 @@ if (isMainModule) {
       return toolResult(await client.getCollectionInfo(name));
     }),
   );
+
+  }
+
+  if (isGroupEnabled("points")) {
 
   server.registerTool(
     "qdrant-upsert-points",
@@ -359,6 +374,10 @@ if (isMainModule) {
     ),
   );
 
+  }
+
+  if (isGroupEnabled("search")) {
+
   server.registerTool(
     "qdrant-search",
     {
@@ -398,8 +417,6 @@ if (isMainModule) {
       },
     ),
   );
-
-  // --- High-value tools ---
 
   server.registerTool(
     "qdrant-recommend",
@@ -486,6 +503,10 @@ if (isMainModule) {
       return toolResult(await client.query(collection, queryParams));
     }),
   );
+
+  }
+
+  if (isGroupEnabled("payload")) {
 
   server.registerTool(
     "qdrant-create-index",
@@ -596,6 +617,10 @@ if (isMainModule) {
     }),
   );
 
+  }
+
+  if (isGroupEnabled("collections")) {
+
   server.registerTool(
     "qdrant-update-collection",
     {
@@ -616,7 +641,9 @@ if (isMainModule) {
     }),
   );
 
-  // --- Medium-value tools ---
+  }
+
+  if (isGroupEnabled("search")) {
 
   server.registerTool(
     "qdrant-search-batch",
@@ -726,6 +753,10 @@ if (isMainModule) {
     ),
   );
 
+  }
+
+  if (isGroupEnabled("collections")) {
+
   server.registerTool(
     "qdrant-collection-exists",
     {
@@ -738,6 +769,10 @@ if (isMainModule) {
       return toolResult({ exists });
     }),
   );
+
+  }
+
+  if (isGroupEnabled("admin")) {
 
   server.registerTool(
     "qdrant-list-aliases",
@@ -804,6 +839,8 @@ if (isMainModule) {
       return toolResult(await client.createSnapshot(collection, wait ?? true));
     }),
   );
+
+  }
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

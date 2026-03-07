@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { createConfig } from "../../index.js";
+import {
+  createConfig,
+  parseToolGroups,
+  ALL_TOOL_GROUPS,
+  DEFAULT_TOOL_GROUPS,
+} from "../../index.js";
 
 describe("createConfig", () => {
   test("returns defaults when no env vars set", () => {
@@ -54,5 +59,82 @@ describe("createConfig", () => {
       EMBEDDING_SERVER_URL: "http://localhost:8080/",
     });
     expect(config.embeddingServerUrl).toBe("http://localhost:8080");
+  });
+
+  test("returns default tool groups when ENABLED_TOOL_GROUPS not set", () => {
+    const config = createConfig({});
+    expect(config.enabledToolGroups).toEqual(DEFAULT_TOOL_GROUPS);
+  });
+
+  test("parses ENABLED_TOOL_GROUPS from env", () => {
+    const config = createConfig({
+      ENABLED_TOOL_GROUPS: "core,collections,search",
+    });
+    expect(config.enabledToolGroups).toEqual([
+      "core",
+      "collections",
+      "search",
+    ]);
+  });
+
+  test("enables all groups with 'all'", () => {
+    const config = createConfig({ ENABLED_TOOL_GROUPS: "all" });
+    expect(config.enabledToolGroups).toEqual(ALL_TOOL_GROUPS);
+  });
+});
+
+describe("parseToolGroups", () => {
+  test("returns default groups when env is empty", () => {
+    expect(parseToolGroups({})).toEqual(["core"]);
+  });
+
+  test("returns default groups when value is empty string", () => {
+    expect(parseToolGroups({ ENABLED_TOOL_GROUPS: "" })).toEqual(["core"]);
+  });
+
+  test("returns default groups when value is whitespace", () => {
+    expect(parseToolGroups({ ENABLED_TOOL_GROUPS: "  " })).toEqual(["core"]);
+  });
+
+  test("parses single group", () => {
+    expect(parseToolGroups({ ENABLED_TOOL_GROUPS: "points" })).toEqual([
+      "points",
+    ]);
+  });
+
+  test("parses multiple groups", () => {
+    expect(
+      parseToolGroups({ ENABLED_TOOL_GROUPS: "core,points,search" }),
+    ).toEqual(["core", "points", "search"]);
+  });
+
+  test("trims whitespace around groups", () => {
+    expect(
+      parseToolGroups({ ENABLED_TOOL_GROUPS: " core , points , search " }),
+    ).toEqual(["core", "points", "search"]);
+  });
+
+  test("normalizes to lowercase", () => {
+    expect(
+      parseToolGroups({ ENABLED_TOOL_GROUPS: "Core,POINTS,Search" }),
+    ).toEqual(["core", "points", "search"]);
+  });
+
+  test("'all' returns all groups", () => {
+    expect(parseToolGroups({ ENABLED_TOOL_GROUPS: "all" })).toEqual(
+      ALL_TOOL_GROUPS,
+    );
+  });
+
+  test("throws on invalid group name", () => {
+    expect(() =>
+      parseToolGroups({ ENABLED_TOOL_GROUPS: "core,invalid" }),
+    ).toThrow("Invalid tool groups: invalid");
+  });
+
+  test("throws listing all invalid groups", () => {
+    expect(() =>
+      parseToolGroups({ ENABLED_TOOL_GROUPS: "foo,bar" }),
+    ).toThrow("Invalid tool groups: foo, bar");
   });
 });

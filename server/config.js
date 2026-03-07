@@ -22,6 +22,34 @@ export function normalizeEmbeddingServerUrl(url) {
   }
 }
 
+export const ALL_TOOL_GROUPS = [
+  "core",
+  "collections",
+  "points",
+  "search",
+  "payload",
+  "admin",
+];
+
+export const DEFAULT_TOOL_GROUPS = ["core"];
+
+export function parseToolGroups(env = process.env) {
+  const raw = env.ENABLED_TOOL_GROUPS;
+  if (!raw || raw.trim() === "") return DEFAULT_TOOL_GROUPS;
+  const groups = raw
+    .split(",")
+    .map((g) => g.trim().toLowerCase())
+    .filter((g) => g.length > 0);
+  if (groups.includes("all")) return ALL_TOOL_GROUPS;
+  const invalid = groups.filter((g) => !ALL_TOOL_GROUPS.includes(g));
+  if (invalid.length > 0) {
+    throw new Error(
+      `Invalid tool groups: ${invalid.join(", ")}. Valid groups: ${ALL_TOOL_GROUPS.join(", ")}, all`,
+    );
+  }
+  return groups;
+}
+
 export function createConfig(env = process.env) {
   const transportProtocol = (env.TRANSPORT_PROTOCOL || "grpc").toLowerCase();
   return {
@@ -32,5 +60,6 @@ export function createConfig(env = process.env) {
     embeddingApiKey: env.EMBEDDING_API_KEY,
     embeddingModel: env.EMBEDDING_MODEL,
     transportProtocol,
+    enabledToolGroups: parseToolGroups(env),
   };
 }

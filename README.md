@@ -99,7 +99,8 @@ Configure in `~/.config/zed/settings.json`:
         "embedding_server_url": "http://localhost:8080",
         "embedding_api_key": "",
         "embedding_model": "snowflake-arctic-embed2",
-        "transport_protocol": "grpc"
+        "transport_protocol": "grpc",
+        "enabled_tool_groups": "core"
       }
     }
   }
@@ -115,6 +116,7 @@ Configure in `~/.config/zed/settings.json`:
 | `embedding_api_key` | — | Optional API key for the embedding server |
 | `embedding_model` | — | Model name passed to the embedding server |
 | `transport_protocol` | `grpc` | Transport protocol: `"grpc"` (port 6334) or `"rest"` (port 6333) |
+| `enabled_tool_groups` | `core` | Comma-separated list of tool groups to enable (see [Tool Groups](#tool-groups)) |
 
 ### Transport Protocol
 
@@ -152,6 +154,38 @@ Any server that exposes an OpenAI-compatible `/v1/embeddings` endpoint will work
 | [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3) | 1024 | 8192 | Multilingual, dense + sparse retrieval |
 | [mxbai-embed-large](https://huggingface.co/mixedbread-ai/mxbai-embed-large-v1) | 1024 | 512 | High accuracy, English-focused |
 | [jina-embeddings-v4](https://huggingface.co/jinaai/jina-embeddings-v4) | 2048 | 8192 | Multimodal (text + images) |
+
+## Tool Groups
+
+Tools are organized into groups to reduce context window usage. By default, only the **core** group is enabled (~450 tokens). Enabling all 27 tools consumes ~5,500 tokens of context.
+
+| Group | Tools | Description |
+|-------|-------|-------------|
+| `core` | 3 | Semantic store, find, and list collections (default) |
+| `collections` | 5 | Create, delete, info, exists, update collections |
+| `points` | 5 | Upsert, get, delete, count, scroll points |
+| `search` | 6 | Vector search, recommend, query, batch, groups, discover |
+| `payload` | 4 | Set/delete payload, create/delete indexes |
+| `admin` | 4 | Aliases and snapshots |
+
+Enable groups in your settings with a comma-separated list:
+
+```json
+{
+  "context_servers": {
+    "mcp-server-qdrant": {
+      "settings": {
+        "enabled_tool_groups": "core,collections,search"
+      }
+    }
+  }
+}
+```
+
+Use `"all"` to enable every group:
+```json
+"enabled_tool_groups": "all"
+```
 
 ## Available Tools
 

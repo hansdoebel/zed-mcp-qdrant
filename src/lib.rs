@@ -26,6 +26,7 @@ struct QdrantMcpServerSettings {
     embedding_api_key: Option<String>,
     embedding_model: Option<String>,
     transport_protocol: Option<String>,
+    enabled_tool_groups: Option<String>,
 }
 
 struct QdrantMcpServerExtension {
@@ -81,6 +82,10 @@ impl zed::Extension for QdrantMcpServerExtension {
 
         if let Some(protocol) = settings.transport_protocol {
             env.push(("TRANSPORT_PROTOCOL".to_string(), protocol));
+        }
+
+        if let Some(tool_groups) = settings.enabled_tool_groups {
+            env.push(("ENABLED_TOOL_GROUPS".to_string(), tool_groups));
         }
 
         let script_path = env::current_dir()
